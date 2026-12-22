@@ -20,4 +20,6 @@
 
 - 根路径 `/` 内部转发page-2d的 `/2D/`，旧 `/2D`、`/2D/` 以308跳转根路径并保留查询；`/2D/*` 资源继续转发。3D生产构建base为 `/3D/`，Dockerfile复制到html/3D，健康检查使用 `/3D/`；`/3D/monitor/` 优先于3D静态路由，AI、工具与实验室路由不变。旧根assets可在迁移镜像保留兼容，不作为新构建资源入口。
 
+- `/workflow`、`/ad`、`/data`、`/team` 精确匹配后内部改写到 `/2D/` 下的 `index.html`、`ad-workbench.html`、`data-center.html`、`fulang-lab.html`，保留查询，不向浏览器重定向。集成测试须核对响应正文，避免误回退到首页。
+
 - 3D 发布事务同时检查 `/3D/` 和根 2D 页面；Docker 集成测试按 `/3D/` 验证资源、许可与 SPA，检查旧 `/2D/` 的308跳转及2D停机时3D独立可用。

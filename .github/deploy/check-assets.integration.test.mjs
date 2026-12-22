@@ -54,6 +54,9 @@ test('the production Alpine image checks real 404 headers and legal notices', { 
   }
   const fixtures = {
     'index.html': '<!doctype html><title>3D fixture</title>',
+    '2D/ad-workbench.html': '<title>Ad fixture</title>',
+    '2D/data-center.html': '<title>Data fixture</title>',
+    '2D/fulang-lab.html': '<title>Team fixture</title>',
     '2D/index.html': '<!doctype html><title>2D fixture</title>',
     'THIRD-PARTY-NOTICES.txt': 'Legal notice fixture',
     'textures/sample.LICENSE.md': 'Texture license fixture',
@@ -133,6 +136,16 @@ test('the production Alpine image checks real 404 headers and legal notices', { 
   }
   for (const url of ['/', '/3D/', '/3D/THIRD-PARTY-NOTICES.txt', '/3D/textures/sample.LICENSE.md', '/2D/fonts/font.ttf']) {
     assert.match(await getHeaders(url), /^HTTP\/1\.1 200 /, url);
+  }
+  for (const [route, file] of Object.entries({
+    workflow: 'index.html', ad: 'ad-workbench.html', data: 'data-center.html', team: 'fulang-lab.html',
+  })) {
+    const url = `/${route}?scope=all`;
+    const headers = await getHeaders(url);
+    assert.match(headers, /^HTTP\/1\.1 200 /, route);
+    assert.match(headers, /^Cache-Control: .*no-store/mi, route);
+    const { stdout } = await docker(['exec', name, 'curl', '-fsS', `http://127.0.0.1${url}`]);
+    assert.equal(stdout, fixtures[`2D/${file}`], route);
   }
   for (const url of ['/3D/assets/A1b2c3d4.js', '/3D/assets/B2c3d4e5.glb', '/3D/assets/C3d4e5f6.ktx2']) {
     const headers = await getHeaders(url);
